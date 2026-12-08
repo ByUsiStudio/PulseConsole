@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>登录 · Pulse Console</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="center">
+  <main class="login-card">
+    <h1>Pulse Console</h1>
+    <p class="sub">设备指标与音量控制台</p>
+    <form id="login-form" autocomplete="off">
+      <label for="password">控制台口令</label>
+      <input id="password" type="password" name="password" placeholder="请输入口令" required autofocus>
+      <button type="submit" id="submit">登 录</button>
+      <p class="hint" id="hint"></p>
+    </form>
+  </main>
+  <script>
+    const form = document.getElementById('login-form');
+    const hint = document.getElementById('hint');
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      hint.textContent = '';
+      hint.className = 'hint';
+      const button = document.getElementById('submit');
+      button.disabled = true;
+      try {
+        const response = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password: document.getElementById('password').value })
+        });
+        const data = await response.json();
+        if (data.ok) { location.href = '/'; return; }
+        hint.textContent = data.message || '登录失败';
+        hint.classList.add('error');
+      } catch (err) {
+        hint.textContent = '无法连接服务';
+        hint.classList.add('error');
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

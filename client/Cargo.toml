@@ -1,0 +1,37 @@
+[package]
+name = "pulse-client"
+version = "0.1.0"
+edition = "2021"
+description = "Pulse Console agent: system metrics + volume control"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sysinfo = "0.33"
+
+# Windows 用 schannel 做 TLS，避免引入需要 C 工具链的 rustls/ring
+[target.'cfg(windows)'.dependencies.ureq]
+version = "2"
+default-features = false
+features = ["json", "native-tls"]
+
+# 开发用（Linux 本地联调），纯 HTTP 即可
+[target.'cfg(not(windows))'.dependencies.ureq]
+version = "2"
+default-features = false
+features = ["json"]
+
+[target.'cfg(windows)'.dependencies]
+tray-icon = "0.19"
+windows = { version = "0.58", features = [
+  "Win32_Foundation",
+  "Win32_UI_WindowsAndMessaging",
+  "Win32_Media_Audio",
+  "Win32_Media_Audio_Endpoints",
+  "Win32_System_Com",
+] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true

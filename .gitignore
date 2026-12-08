@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+target/
+dist/
+*.db
+*.db-wal
+*.db-shm
+config.json
+logs/

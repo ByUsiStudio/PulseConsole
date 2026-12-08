@@ -1,0 +1,53 @@
+name: build
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+jobs:
+  client-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build client
+        working-directory: client
+        run: cargo build --release
+      - name: Collect
+        run: |
+          mkdir dist
+          copy client\target\release\pulse-client.exe dist\pulse-client.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pulse-client-windows
+          path: dist/pulse-client.exe
+
+  client-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build client
+        working-directory: client
+        run: cargo build --release
+      - name: Collect
+        run: |
+          mkdir dist
+          cp client/target/release/pulse-client dist/pulse-client
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pulse-client-linux
+          path: dist/pulse-client
+
+  server-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r server/requirements.txt pytest
+      - name: Run tests
+        working-directory: server
+        run: PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -m pytest tests -q
